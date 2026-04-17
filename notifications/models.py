@@ -50,6 +50,22 @@ class Promo(models.Model):
         max_length=20, choices=STATUS_CHOICES, default='draft'
     )
     created_at = models.DateTimeField(auto_now_add=True)
+    def update_status(self):
+        """Автоматически обновляет статус акции на основе дат."""
+        today = timezone.now().date()
+
+        if self.status == 'draft':
+            # Черновик не меняем автоматически
+            return
+
+        if self.end_date < today:
+            self.status = 'expired'
+        elif self.start_date <= today <= self.end_date:
+            self.status = 'active'
+        elif self.start_date > today:
+            self.status = 'draft'  # еще не началась
+
+        self.save()
 
     def __str__(self):
         return f"{self.title} - {self.discount_percent}%"
